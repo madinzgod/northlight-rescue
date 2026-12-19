@@ -29,6 +29,7 @@ export function drawRescuePlane(ctx, view, plane, img, t, opts = {}) {
   ctx.rotate((plane.bankDeg * Math.PI) / 180 * 0.82);
   ctx.rotate((-plane.pitchDeg * Math.PI) / 180 * 0.35);
   ctx.drawImage(img, -w / 2, -h / 2, w, h);
+  drawExhaustFlames(ctx, w, h, plane, t);
   drawPropDiscs(ctx, w, h, plane, t);
   drawNavLights(ctx, w, h, t);
   if (plane.icingPct > 25) drawWingIce(ctx, w, h, plane.icingPct);
@@ -85,6 +86,30 @@ function drawWingtipVortices(ctx, cx, cy, w, h, plane, t) {
       ctx.arc(x, y, 2 + k * 9, 0, Math.PI * 2);
       ctx.fill();
     }
+  }
+  ctx.restore();
+}
+
+// Blue-orange exhaust flames licking from both nacelles at high power.
+function drawExhaustFlames(ctx, w, h, plane, t) {
+  if (plane.throttle < 0.45) return;
+  ctx.save();
+  ctx.globalCompositeOperation = 'screen';
+  const power = (plane.throttle - 0.45) / 0.55;
+  for (const ex of [-w * 0.155, w * 0.185]) {
+    const flicker = 0.75 + Math.sin(t * 37 + ex) * 0.25;
+    const len = h * (0.22 + power * 0.4) * flicker;
+    const g = ctx.createLinearGradient(ex, -h * 0.2, ex - len * 0.4, -h * 0.2 + len);
+    g.addColorStop(0, `rgba(140,200,255,${0.55 * power})`);
+    g.addColorStop(0.5, `rgba(255,150,60,${0.4 * power})`);
+    g.addColorStop(1, 'rgba(255,90,20,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(ex - h * 0.045, -h * 0.2);
+    ctx.lineTo(ex + h * 0.045, -h * 0.2);
+    ctx.lineTo(ex - len * 0.4, -h * 0.2 + len);
+    ctx.closePath();
+    ctx.fill();
   }
   ctx.restore();
 }

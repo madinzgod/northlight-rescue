@@ -65,7 +65,7 @@ export function drawBackdrop(ctx, view, plane, img, t, front) {
   const ox = (view.w - w) / 2 - Math.sin((plane.headingDeg * Math.PI) / 180) * 46 - plane.bankDeg * 1.6;
   const oy = (view.h - h) / 2 + plane.pitchDeg * 6 + Math.min(60, plane.altFt / 90);
   ctx.drawImage(backdropCache.canvas, ox, oy);
-  drawAuroraRibbons(ctx, view, t);
+  drawAuroraRibbons(ctx, view, t, front);
   if (front && front.id === 'whiteout') {
     ctx.fillStyle = 'rgba(226,238,248,0.34)';
     ctx.fillRect(0, 0, view.w, view.h);
@@ -81,14 +81,22 @@ export function drawBackdrop(ctx, view, plane, img, t, front) {
 
 // Living aurora over the painted sky: two translucent curtains that
 // breathe, so the sky never sits still behind the plane.
-export function drawAuroraRibbons(ctx, view, t) {
+export function drawAuroraRibbons(ctx, view, t, front) {
+  // An aurora storm front makes the curtains dance twice as bright;
+  // whiteout smothers them almost to nothing.
+  const intensity = !front ? 1
+    : front.id === 'aurora-storm' ? 1.9
+    : front.id === 'whiteout' ? 0.35
+    : front.id === 'polar-night' ? 1.25 : 0.9;
   ctx.save();
   ctx.globalCompositeOperation = 'screen';
   for (let band = 0; band < 2; band++) {
     const baseY = view.h * (0.1 + band * 0.13);
     const grad = ctx.createLinearGradient(0, baseY - 70, 0, baseY + 190);
     grad.addColorStop(0, band ? 'rgba(150,80,255,0)' : 'rgba(40,255,170,0)');
-    grad.addColorStop(0.45, band ? 'rgba(150,80,255,0.20)' : 'rgba(40,255,170,0.26)');
+    grad.addColorStop(0.45, band
+      ? `rgba(150,80,255,${0.2 * intensity})`
+      : `rgba(40,255,170,${0.26 * intensity})`);
     grad.addColorStop(1, 'rgba(40,255,170,0)');
     ctx.fillStyle = grad;
     ctx.beginPath();
