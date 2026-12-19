@@ -42,6 +42,11 @@ export function shotCover(state) {
   ];
   state.ringIndex = 0;
   state.toast = null;
+  // A medical pod already falling under its parachute toward the ship,
+  // and the Kestrel on the radio: the mission, mid-action, in frame.
+  state.pod = ahead(state.plane, 720, -30, 940);
+  state.radio.line = 'MV KESTREL: Rescue 1, we see your lights! Flare is lit, ice is holding.';
+  state.radio.until = 1e9;
 }
 
 // Cockpit: final approach in katabatic crosswind, six gauges lit,

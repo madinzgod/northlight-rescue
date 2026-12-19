@@ -206,6 +206,27 @@ export function drawIceStrip(ctx, plane, view, t, front) {
     ctx.shadowColor = '#37ff8b';
     ctx.shadowBlur = 16;
     ctx.fillRect(thr.x - 60 * thr.scale, thr.y - 3, 120 * thr.scale, 6);
+    ctx.shadowBlur = 0;
+    // PAPI glidepath lights beside the threshold: white above the
+    // path, red below it, two-and-two when the approach is right.
+    const distM = Math.max(1, distanceTo(plane, s));
+    const glideFt = distM * 0.052; // roughly a 3 degree path
+    const whites = plane.altFt > glideFt * 1.25 ? 4
+      : plane.altFt > glideFt * 1.05 ? 3
+      : plane.altFt > glideFt * 0.8 ? 2
+      : plane.altFt > glideFt * 0.55 ? 1 : 0;
+    for (let i = 0; i < 4; i++) {
+      const p = corner(near + 30, -78 - i * 16);
+      if (!p) continue;
+      const r = Math.max(2, Math.min(7, 16 * p.scale));
+      ctx.fillStyle = i < whites ? '#ffffff' : '#ff3b30';
+      ctx.shadowColor = ctx.fillStyle;
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.shadowBlur = 0;
   }
   ctx.restore();
 }

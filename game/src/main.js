@@ -22,6 +22,7 @@ import {
   stallHorn, touchdownThump, successFanfare,
 } from './sound.js';
 import { applyShot } from './shots.js';
+import { createRadio, radioSay, drawRadio } from './radio.js';
 
 const VIEW = { w: 1280, h: 800 };
 const canvas = document.getElementById('game');
@@ -46,6 +47,7 @@ const state = {
   pod: null, debrief: null, toast: null, spray: false, shotRings: null,
   targetPlace: null, targetDistM: null, paused: false, stallHornAt: 0,
   dropAccuracyM: null, touchdownFpm: null, chartReturn: 'title',
+  radio: createRadio(),
 };
 
 function setupSortie(index) {
@@ -100,6 +102,7 @@ function startFlying() {
   state.mode = 'flying';
   state.view = 'chase';
   toast(`SORTIE ${state.sortie.n} — ${state.goal.label}`, '#ffd166', 4);
+  radioSay(state.radio, state.goal.type, state.time);
   radioBlip();
   statusEl.textContent = `Sortie ${state.sortie.n}: ${state.goal.label}`;
 }
@@ -110,6 +113,7 @@ function completeStage(points, message) {
     state.stage = 2;
     state.goal = stageGoal(state.sortie, 2);
     toast(`${message} — NOW BRING HER HOME`, '#5cffb1', 4.2);
+    radioSay(state.radio, 'landing', state.time);
     radioBlip();
   }
   updateTarget();
@@ -389,6 +393,7 @@ function render() {
     ctx.fillText('PAUSED — P to resume', VIEW.w / 2, VIEW.h / 2);
   }
   drawToast(ctx, VIEW, state.toast, state.time);
+  if (state.mode === 'flying') drawRadio(ctx, VIEW, state.radio, state.time);
   if (state.mode === 'debrief') drawDebrief(ctx, VIEW, state);
 }
 
