@@ -38,6 +38,36 @@ export function drawRescuePlane(ctx, view, plane, img, t, opts = {}) {
   return { x: cx, y: cy + bob, w, h };
 }
 
+// Searchlight cone from the belly toward the ice ahead: the rescue
+// plane hunting for survivors in the polar night.
+export function drawSearchlight(ctx, view, plane, t) {
+  if (plane.altFt < 120 || plane.onGround) return;
+  const sx = view.w / 2 - 90;
+  const sy = view.h * 0.62;
+  const tx = view.w / 2 + 190 + Math.sin(t * 0.7) * 60;
+  const ty = view.h * 0.86;
+  ctx.save();
+  ctx.globalCompositeOperation = 'screen';
+  const g = ctx.createLinearGradient(sx, sy, tx, ty);
+  g.addColorStop(0, 'rgba(255,240,200,0.34)');
+  g.addColorStop(1, 'rgba(255,240,200,0.02)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.moveTo(sx, sy);
+  ctx.lineTo(tx - 130, ty);
+  ctx.lineTo(tx + 130, ty);
+  ctx.closePath();
+  ctx.fill();
+  const pool = ctx.createRadialGradient(tx, ty, 4, tx, ty, 140);
+  pool.addColorStop(0, 'rgba(255,244,214,0.5)');
+  pool.addColorStop(1, 'rgba(255,244,214,0)');
+  ctx.fillStyle = pool;
+  ctx.beginPath();
+  ctx.ellipse(tx, ty, 140, 34, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
 // Condensation vortices streaming off both wingtips in a banked turn.
 function drawWingtipVortices(ctx, cx, cy, w, h, plane, t) {
   ctx.save();

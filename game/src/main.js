@@ -7,7 +7,7 @@ import {
   PLACES, RINGS, project, distanceTo, drawBackdrop, drawSnow, drawRing,
   drawIceStrip, drawForegroundStrip, drawTargetMarker, drawFallingPod,
 } from './arctic-world.js';
-import { drawRescuePlane } from './rescue-plane.js';
+import { drawRescuePlane, drawSearchlight } from './rescue-plane.js';
 import { drawGaugeStrip } from './instruments.js';
 import { drawCockpit } from './cockpit.js';
 import {
@@ -192,11 +192,15 @@ function updateRings() {
   if (dist < 300 && altErr < 420) {
     state.ringIndex++;
     ringChime();
+    // Combo: each clean ring in a row is worth more than the last,
+    // and a centred pass (small altitude error) pays a bonus.
+    const centred = altErr < 140;
+    const points = 750 + state.ringIndex * 200 + (centred ? 350 : 0);
     if (state.ringIndex >= RINGS.length) {
-      completeStage(4500, 'ALL 5 RINGS THREADED');
+      completeStage(points + 1600, 'ALL 5 RINGS THREADED');
     } else {
-      state.score += 900;
-      toast(`RING ${state.ringIndex}/5 — NEXT RING AHEAD`, '#5cffb1', 2.6);
+      state.score += points;
+      toast(`RING ${state.ringIndex}/5 ${centred ? 'CENTRED! ' : ''}+${points} — NEXT RING AHEAD`, '#5cffb1', 2.6);
     }
     updateTarget();
   }
@@ -373,6 +377,7 @@ function render() {
       y: onGround ? VIEW.h * 0.63 : VIEW.h * 0.585,
       spray: state.spray,
     });
+    drawSearchlight(ctx, VIEW, state.plane, state.time);
     drawSnow(ctx, VIEW, state.plane, state.time, state.front.snow);
   }
   if (state.mode === 'title') {

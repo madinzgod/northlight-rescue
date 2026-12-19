@@ -397,9 +397,11 @@ export function drawCampaignChart(ctx, view, state) {
     ctx.fillText(`wind ${f.windKt} kt · icing ${f.icingPerMin}/min`, x + 136, ly + 58);
     ctx.fillText(`visibility ${(f.visibilityM / 1000).toFixed(1)} km`, x + 136, ly + 80);
   });
+  const grades = Object.values(progress.grades);
+  const medals = grades.filter((g) => g === 'S' || g === 'A').length;
   ctx.fillStyle = '#ffffff';
   ctx.font = '800 21px system-ui, sans-serif';
-  ctx.fillText(`TOTAL SCORE ${progress.totalScore.toLocaleString('en-US')} · ENTER flies sortie ${sortie.n} · ←/→ choose sortie`, view.w / 2, 782);
+  ctx.fillText(`TOTAL SCORE ${progress.totalScore.toLocaleString('en-US')} · ${medals} S/A MEDALS · ${grades.length}/12 SORTIES FLOWN · ENTER flies sortie ${sortie.n} · ←/→ choose`, view.w / 2, 782);
   ctx.restore();
 }
 
