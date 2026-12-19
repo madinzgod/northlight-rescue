@@ -429,6 +429,12 @@ export function drawDebrief(ctx, view, state) {
   ctx.fillStyle = '#ffd166';
   ctx.font = '900 54px system-ui, sans-serif';
   ctx.fillText(`GRADE ${d.grade}`, x + 30, y + h - 84);
+  const stars = { S: 5, A: 4, B: 3, C: 2, D: 1 }[d.grade] || 1;
+  ctx.font = '900 40px system-ui, sans-serif';
+  for (let i = 0; i < 5; i++) {
+    ctx.fillStyle = i < stars ? '#ffd166' : 'rgba(140,170,205,0.35)';
+    ctx.fillText('★', x + 272 + i * 40, y + h - 84);
+  }
   ctx.fillStyle = '#ffffff';
   ctx.font = '800 23px system-ui, sans-serif';
   ctx.fillText(`SCORE ${d.score.toLocaleString('en-US')}`, x + 30, y + h - 40);

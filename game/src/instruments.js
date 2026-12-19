@@ -82,8 +82,13 @@ export function drawGauge(ctx, x, y, r, spec) {
   ctx.arc(x, y, r * 0.11, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = '#9fd0ff';
+  // Label on a dark pill so it stays readable over the numerals.
   ctx.font = `700 ${Math.max(9, r * 0.19)}px system-ui, sans-serif`;
+  const labelW = ctx.measureText(spec.label).width + 12;
+  ctx.fillStyle = 'rgba(4,12,24,0.82)';
+  roundRect(ctx, x - labelW / 2, y - r * 0.27 - r * 0.13, labelW, r * 0.26, r * 0.13);
+  ctx.fill();
+  ctx.fillStyle = '#bfe9ff';
   ctx.fillText(spec.label, x, y - r * 0.27);
   if (spec.unit) {
     ctx.fillStyle = '#6f93b8';
