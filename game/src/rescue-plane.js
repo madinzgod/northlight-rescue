@@ -1,0 +1,112 @@
+// rescue-plane.js — drawing the orange twin itself in chase view:
+// banked with the turn, prop discs blurred, nav lights blinking,
+// a soft shadow on the ice and snow spray at touchdown.
+
+export function drawRescuePlane(ctx, view, plane, img, t, opts = {}) {
+  const w = opts.width || 740;
+  const h = w * (img.naturalHeight / img.naturalWidth);
+  const cx = opts.x !== undefined ? opts.x : view.w / 2 - 90;
+  const cy = opts.y !== undefined ? opts.y : view.h * 0.6;
+  const bob = Math.sin(t * 2.1) * 3 + Math.sin(t * 5.7) * 1.2;
+
+  // Shadow on the ice below, shrinking as altitude grows.
+  if (plane.altFt < 1600) {
+    const k = 1 - plane.altFt / 1800;
+    ctx.save();
+    ctx.globalAlpha = 0.34 * k;
+    ctx.fillStyle = '#02101f';
+    ctx.beginPath();
+    ctx.ellipse(cx + 26, cy + h * 0.72 + plane.altFt * 0.05,
+      w * 0.42 * (0.55 + k * 0.45), h * 0.16, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  ctx.save();
+  ctx.translate(cx, cy + bob);
+  ctx.rotate((plane.bankDeg * Math.PI) / 180 * 0.82);
+  ctx.rotate((-plane.pitchDeg * Math.PI) / 180 * 0.35);
+  ctx.drawImage(img, -w / 2, -h / 2, w, h);
+  drawPropDiscs(ctx, w, h, plane, t);
+  drawNavLights(ctx, w, h, t);
+  if (plane.icingPct > 25) drawWingIce(ctx, w, h, plane.icingPct);
+  ctx.restore();
+
+  if (opts.spray) drawSnowSpray(ctx, cx, cy + h * 0.52, w, t);
+  return { x: cx, y: cy + bob, w, h };
+}
+
+// Translucent prop discs over both engines; faster throttle, fainter disc.
+function drawPropDiscs(ctx, w, h, plane, t) {
+  const engines = [{ x: -w * 0.155, y: -h * 0.3 }, { x: w * 0.185, y: -h * 0.3 }];
+  ctx.save();
+  for (const e of engines) {
+    const r = h * 0.46;
+    const g = ctx.createRadialGradient(e.x, e.y, r * 0.12, e.x, e.y, r);
+    g.addColorStop(0, 'rgba(20,24,34,0.05)');
+    g.addColorStop(0.8, `rgba(20,24,34,${0.1 + plane.throttle * 0.13})`);
+    g.addColorStop(1, 'rgba(20,24,34,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.ellipse(e.x, e.y, r * 0.62, r, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Two blade ghosts sweeping the disc.
+    ctx.strokeStyle = `rgba(15,18,28,${0.07 + plane.throttle * 0.1})`;
+    ctx.lineWidth = Math.max(1.5, h * 0.022);
+    for (let i = 0; i < 2; i++) {
+      const a = t * (14 + plane.throttle * 30) + i * Math.PI;
+      ctx.beginPath();
+      ctx.moveTo(e.x, e.y);
+      ctx.lineTo(e.x + Math.cos(a) * r * 0.6, e.y + Math.sin(a) * r * 0.96);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+function drawNavLights(ctx, w, h, t) {
+  const blink = Math.sin(t * 4.4) > 0.55;
+  ctx.save();
+  const light = (x, y, colour, r) => {
+    ctx.fillStyle = colour;
+    ctx.shadowColor = colour;
+    ctx.shadowBlur = 16;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  };
+  light(-w * 0.495, -h * 0.18, '#ff3b30', 4.5); // port red
+  light(w * 0.495, -h * 0.18, '#2bff7a', 4.5); // starboard green
+  if (blink) light(-w * 0.185, -h * 0.52, '#ffffff', 5.5); // tail strobe
+  ctx.restore();
+}
+
+// Rime ice creeping over the wing roots: the icing gauge made visible.
+function drawWingIce(ctx, w, h, icingPct) {
+  ctx.save();
+  ctx.globalAlpha = Math.min(0.75, icingPct / 120);
+  ctx.fillStyle = '#eaf6ff';
+  for (const sx of [-1, 1]) {
+    ctx.beginPath();
+    ctx.ellipse(sx * w * 0.24, -h * 0.24, w * 0.17, h * 0.13, sx * 0.1, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+export function drawSnowSpray(ctx, cx, cy, w, t) {
+  ctx.save();
+  for (let i = 0; i < 90; i++) {
+    const seed = i * 61.7;
+    const life = (t * 1.6 + (i % 13) / 13) % 1;
+    const side = i % 2 ? 1 : -1;
+    const x = cx + side * (w * 0.08 + life * w * 0.34) + Math.sin(seed) * 22;
+    const y = cy - Math.sin(life * Math.PI) * (34 + (i % 5) * 13) + life * 26;
+    ctx.globalAlpha = (1 - life) * 0.85;
+    ctx.fillStyle = '#f4faff';
+    ctx.beginPath();
+    ctx.arc(x, y, 2 + life * 7, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
