@@ -235,6 +235,33 @@ export function drawIceStrip(ctx, plane, view, t, front) {
       ctx.fill();
     }
     ctx.shadowBlur = 0;
+    // Windsock beside the threshold, streaming with the front's wind:
+    // the crosswind made visible before the pilot commits to land.
+    const sock = corner(near + 60, 86);
+    if (sock) {
+      const poleH = Math.max(8, 90 * sock.scale);
+      ctx.strokeStyle = '#d9ecff';
+      ctx.lineWidth = Math.max(1.5, 5 * sock.scale);
+      ctx.beginPath();
+      ctx.moveTo(sock.x, sock.y);
+      ctx.lineTo(sock.x, sock.y - poleH);
+      ctx.stroke();
+      const windRad = ((front.windFromDeg + 180) * Math.PI) / 180;
+      const sockLen = Math.max(10, 130 * sock.scale) * Math.min(1, front.windKt / 24);
+      const flap = Math.sin(t * 6) * 4 * sock.scale;
+      ctx.fillStyle = '#ff7a1a';
+      ctx.beginPath();
+      ctx.moveTo(sock.x, sock.y - poleH);
+      ctx.lineTo(sock.x + Math.sin(windRad) * sockLen,
+        sock.y - poleH + Math.cos(windRad) * sockLen * 0.22 + flap);
+      ctx.lineTo(sock.x, sock.y - poleH + Math.max(4, 22 * sock.scale));
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `700 ${Math.max(10, 34 * sock.scale)}px system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText(`${front.windKt} KT`, sock.x, sock.y + Math.max(12, 44 * sock.scale));
+    }
   }
   ctx.restore();
 }
