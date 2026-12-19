@@ -22,6 +22,8 @@ export function drawRescuePlane(ctx, view, plane, img, t, opts = {}) {
     ctx.restore();
   }
 
+  if (Math.abs(plane.bankDeg) > 7) drawWingtipVortices(ctx, cx, cy + bob, w, h, plane, t);
+
   ctx.save();
   ctx.translate(cx, cy + bob);
   ctx.rotate((plane.bankDeg * Math.PI) / 180 * 0.82);
@@ -34,6 +36,27 @@ export function drawRescuePlane(ctx, view, plane, img, t, opts = {}) {
 
   if (opts.spray) drawSnowSpray(ctx, cx, cy + h * 0.52, w, t);
   return { x: cx, y: cy + bob, w, h };
+}
+
+// Condensation vortices streaming off both wingtips in a banked turn.
+function drawWingtipVortices(ctx, cx, cy, w, h, plane, t) {
+  ctx.save();
+  const strength = Math.min(1, Math.abs(plane.bankDeg) / 34);
+  for (const sx of [-1, 1]) {
+    const tipX = cx + sx * w * 0.49;
+    const tipY = cy - h * 0.16 - sx * plane.bankDeg * 2.4;
+    for (let i = 0; i < 26; i++) {
+      const k = i / 26;
+      const x = tipX - sx * k * 46 + Math.sin(t * 6 + i * 1.7) * 5 * k;
+      const y = tipY + k * 74 + Math.cos(t * 5 + i) * 4 * k;
+      ctx.globalAlpha = (1 - k) * 0.4 * strength;
+      ctx.fillStyle = '#eaf6ff';
+      ctx.beginPath();
+      ctx.arc(x, y, 2 + k * 9, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
 }
 
 // Translucent prop discs over both engines; faster throttle, fainter disc.

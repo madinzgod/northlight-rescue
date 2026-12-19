@@ -5,6 +5,7 @@
 import { roundRect } from './instruments.js';
 import { SORTIES, CAMPAIGN, MISSION_TYPES } from './missions.js';
 import { WEATHER_FRONTS } from './weather.js';
+import { PLACES, RINGS } from './arctic-world.js';
 
 export function drawHud(ctx, view, state, t) {
   const { plane, sortie, stage, goal } = state;
@@ -53,7 +54,10 @@ export function drawHud(ctx, view, state, t) {
 
   drawCompassTape(ctx, view, plane);
   drawObjective(ctx, view, state);
-  if (state.view !== 'cockpit') drawStatusBars(ctx, view, plane);
+  if (state.view !== 'cockpit') {
+    drawStatusBars(ctx, view, plane);
+    drawMinimap(ctx, view, state);
+  }
   drawWarnings(ctx, view, state, t);
   ctx.restore();
 }
@@ -160,6 +164,79 @@ function drawStatusBars(ctx, view, plane) {
   ctx.restore();
 }
 
+// Fjord minimap, bottom right: strip, ship, camp, rings and the plane
+// as an orange arrow — navigation depth readable in one glance.
+function drawMinimap(ctx, view, state) {
+  const w = 196;
+  const h = 168;
+  const x = view.w - w - 24;
+  const y = view.h - h - 24;
+  const mapX = (mx) => x + 8 + ((mx + 4200) / 8400) * (w - 16);
+  const mapY = (my) => y + h - 10 - ((my + 3400) / 6800) * (h - 44);
+  ctx.save();
+  ctx.fillStyle = 'rgba(3,16,34,0.78)';
+  roundRect(ctx, x, y, w, h, 13);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(92,255,177,0.5)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.fillStyle = '#5cffb1';
+  ctx.font = '800 12px system-ui, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('FJORD CHART', x + 12, y + 20);
+  ctx.fillStyle = '#9fd0ff';
+  ctx.textAlign = 'right';
+  ctx.fillText('N ↑', x + w - 12, y + 20);
+  // Ice strip as a lit line, ship and camp as labelled dots.
+  ctx.strokeStyle = '#ffd166';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(mapX(PLACES.strip.x - 750), mapY(PLACES.strip.y));
+  ctx.lineTo(mapX(PLACES.strip.x + 750), mapY(PLACES.strip.y));
+  ctx.stroke();
+  const dot = (place, colour, label) => {
+    ctx.fillStyle = colour;
+    ctx.beginPath();
+    ctx.arc(mapX(place.x), mapY(place.y), 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.font = '700 10.5px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(label, mapX(place.x), mapY(place.y) - 10);
+  };
+  dot(PLACES.ship, '#ffb347', 'KESTREL');
+  dot(PLACES.camp, '#ff8fd0', 'CAMP');
+  ctx.strokeStyle = 'rgba(92,255,177,0.9)';
+  ctx.lineWidth = 1.6;
+  RINGS.forEach((ring, i) => {
+    ctx.beginPath();
+    ctx.arc(mapX(ring.x), mapY(ring.y), 4.5, 0, Math.PI * 2);
+    ctx.stroke();
+    if (state.goal.type === 'rings' && i === state.ringIndex) {
+      ctx.fillStyle = '#5cffb1';
+      ctx.beginPath();
+      ctx.arc(mapX(ring.x), mapY(ring.y), 2.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  });
+  // The plane itself, rotated to heading.
+  const px = mapX(state.plane.x);
+  const py = mapY(state.plane.y);
+  ctx.translate(px, py);
+  ctx.rotate((state.plane.headingDeg * Math.PI) / 180);
+  ctx.fillStyle = '#ff7a1a';
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(0, -11);
+  ctx.lineTo(7, 8);
+  ctx.lineTo(0, 4);
+  ctx.lineTo(-7, 8);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
 function drawWarnings(ctx, view, state, t) {
   const { plane } = state;
   const warnings = [];
@@ -188,9 +265,9 @@ function drawWarnings(ctx, view, state, t) {
 
 export function drawControlsHint(ctx, view) {
   ctx.save();
-  ctx.textAlign = 'right';
+  ctx.textAlign = 'left';
   ctx.fillStyle = 'rgba(3,14,30,0.6)';
-  roundRect(ctx, view.w - 356, view.h - 168, 332, 118, 12);
+  roundRect(ctx, 24, view.h - 300, 332, 118, 12);
   ctx.fill();
   ctx.fillStyle = '#cfe9ff';
   ctx.font = '600 15.5px system-ui, sans-serif';
@@ -200,7 +277,7 @@ export function drawControlsHint(ctx, view) {
     'G gear · I de-ice · C cockpit',
     'M campaign chart · P pause',
   ];
-  lines.forEach((line, i) => ctx.fillText(line, view.w - 42, view.h - 132 + i * 26));
+  lines.forEach((line, i) => ctx.fillText(line, 42, view.h - 264 + i * 26));
   ctx.restore();
 }
 

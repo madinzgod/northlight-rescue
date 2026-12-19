@@ -393,7 +393,7 @@ function render() {
     ctx.fillText('PAUSED — P to resume', VIEW.w / 2, VIEW.h / 2);
   }
   drawToast(ctx, VIEW, state.toast, state.time);
-  if (state.mode === 'flying') drawRadio(ctx, VIEW, state.radio, state.time);
+  if (state.mode === 'flying') drawRadio(ctx, VIEW, state.radio, state.time, state.view === 'cockpit');
   if (state.mode === 'debrief') drawDebrief(ctx, VIEW, state);
 }
 

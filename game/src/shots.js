@@ -61,6 +61,8 @@ export function shotCockpit(state) {
   state.score = 5980;
   state.mode = 'flying';
   state.view = 'cockpit';
+  state.radio.line = 'TOWER: Rescue 1, PAPI two red two white, you are on glidepath.';
+  state.radio.until = 1e9;
 }
 
 // Campaign chart: 12 sorties, 24 stages, 4 fronts, grades earned.

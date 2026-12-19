@@ -44,13 +44,13 @@ export function radioSay(radio, kind, time, seconds = 6) {
   radio.until = time + seconds;
 }
 
-export function drawRadio(ctx, view, radio, time) {
+export function drawRadio(ctx, view, radio, time, cockpit = false) {
   if (!radio.line || time > radio.until) return;
   ctx.save();
   ctx.font = '700 17px system-ui, sans-serif';
   const w = Math.min(view.w - 80, ctx.measureText(radio.line).width + 64);
   const x = view.w / 2 - w / 2;
-  const y = view.h - 196;
+  const y = cockpit ? 208 : view.h - 196;
   ctx.fillStyle = 'rgba(3,16,32,0.82)';
   ctx.beginPath();
   ctx.roundRect(x, y, w, 40, 11);
